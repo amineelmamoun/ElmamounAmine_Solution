@@ -1,0 +1,25 @@
+﻿@model ElmamounAmine_MVC.Entities.Categorie
+
+@{
+    ViewData["Title"] = "Supprimer Catégorie";
+}
+
+<h1>Supprimer Catégorie</h1>
+<h5 class="text-danger">Voulez-vous vraiment supprimer cette catégorie ?</h5>
+<hr />
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+<dl class="row">
+    <dt class="col-sm-3">Nom</dt>
+    <dd class="col-sm-9">@Model.Nom</dd>
+
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>
