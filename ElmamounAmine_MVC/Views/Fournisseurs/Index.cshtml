@@ -1,0 +1,90 @@
+﻿@using ElmamounAmine_MVC.Entities
+@model IEnumerable<Fournisseur>
+
+@{
+    ViewData["Title"] = "Fournisseurs";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1>Fournisseurs</h1>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Nouveau Fournisseur
+        </a>
+
+    </div>
+
+    <table class="table table-bordered table-striped">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Adresse</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (Model != null && Model.Any())
+            {
+                foreach (var fournisseur in Model)
+                {
+                    <tr>
+
+                        <td>@fournisseur.Nom</td>
+
+                        <td>@fournisseur.Email</td>
+
+                        <td>
+                            @(fournisseur.Telephone ?? "-")
+                        </td>
+
+                        <td>
+                            @(fournisseur.Adresse ?? "-")
+                        </td>
+
+                        <td>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@fournisseur.Id"
+                               class="btn btn-warning btn-sm">
+                                Modifier
+                            </a>
+
+                            <a asp-action="Details"
+                               asp-route-id="@fournisseur.Id"
+                               class="btn btn-info btn-sm">
+                                Détails
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@fournisseur.Id"
+                               class="btn btn-danger btn-sm">
+                                Supprimer
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">
+                        Aucun fournisseur trouvé.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

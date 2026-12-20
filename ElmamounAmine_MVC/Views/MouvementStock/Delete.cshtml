@@ -1,0 +1,39 @@
+﻿@model ElmamounAmine_MVC.Entities.MouvementStock
+
+@{
+    ViewData["Title"] = "Suppression Mouvement";
+}
+
+<div class="container mt-4">
+
+    <h2>Suppression d'un mouvement</h2>
+
+    <div class="alert alert-warning mt-3">
+        La suppression des mouvements est désactivée pour préserver
+        l'historique du stock.
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Produit</dt>
+        <dd class="col-sm-9">@Model.Produit?.Nom</dd>
+
+        <dt class="col-sm-3">Type</dt>
+        <dd class="col-sm-9">@Model.Type</dd>
+
+        <dt class="col-sm-3">Quantité</dt>
+        <dd class="col-sm-9">@Model.Quantite</dd>
+
+        <dt class="col-sm-3">Date</dt>
+        <dd class="col-sm-9">
+            @Model.DateMouvement.ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt class="col-sm-3">Motif</dt>
+        <dd class="col-sm-9">@(Model.Motif ?? "Aucun motif")</dd>
+    </dl>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Retour à la liste
+    </a>
+
+</div>

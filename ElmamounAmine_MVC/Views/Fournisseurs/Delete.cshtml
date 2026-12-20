@@ -1,0 +1,52 @@
+﻿@using ElmamounAmine_MVC.Entities
+@model Fournisseur
+
+@{
+    ViewData["Title"] = "Supprimer Fournisseur";
+}
+
+<div class="container mt-4">
+
+    <h2>Supprimer Fournisseur</h2>
+
+    <div class="alert alert-warning mt-3">
+        Êtes-vous sûr de vouloir supprimer ce fournisseur ?
+    </div>
+
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">Nom</dt>
+        <dd class="col-sm-9">@Model.Nom</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Téléphone</dt>
+        <dd class="col-sm-9">
+            @(Model.Telephone ?? "-")
+        </dd>
+
+        <dt class="col-sm-3">Adresse</dt>
+        <dd class="col-sm-9">
+            @(Model.Adresse ?? "-")
+        </dd>
+
+    </dl>
+
+    <form asp-action="Delete" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Confirmer la suppression
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Annuler
+        </a>
+
+    </form>
+
+</div>

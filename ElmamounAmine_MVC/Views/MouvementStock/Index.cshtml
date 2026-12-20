@@ -1,0 +1,84 @@
+﻿@model IEnumerable<ElmamounAmine_MVC.Entities.MouvementStock>
+
+@{
+    ViewData["Title"] = "Mouvements de Stock";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Mouvements de Stock</h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Nouveau Mouvement
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <table class="table table-bordered table-striped">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Produit</th>
+                <th>Type</th>
+                <th>Quantité</th>
+                <th>Date</th>
+                <th>Motif</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@(item.Produit?.Nom ?? "Produit inconnu")</td>
+
+                    <td>
+                        @if (item.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Entree)
+                        {
+                            <span class="badge bg-success">Entrée</span>
+                        }
+                        else if (item.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Sortie)
+                        {
+                            <span class="badge bg-danger">Sortie</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Ajustement</span>
+                        }
+                    </td>
+
+                    <td>@item.Quantite</td>
+
+                    <td>@item.DateMouvement.ToString("dd/MM/yyyy HH:mm")</td>
+
+                    <td>@item.Motif</td>
+
+                    <td>
+                        <a asp-action="Details"
+                           asp-route-id="@item.Id"
+                           class="btn btn-info btn-sm">
+                            Détails
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+
+</div>

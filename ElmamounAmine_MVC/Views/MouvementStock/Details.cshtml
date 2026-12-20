@@ -1,0 +1,50 @@
+﻿@model ElmamounAmine_MVC.Entities.MouvementStock
+
+@{
+    ViewData["Title"] = "Détails du Mouvement";
+}
+
+<div class="container mt-4">
+
+    <h2>Détails du Mouvement</h2>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">Produit</dt>
+        <dd class="col-sm-9">@Model.Produit?.Nom</dd>
+
+        <dt class="col-sm-3">Type de mouvement</dt>
+        <dd class="col-sm-9">
+            @if (Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Entree)
+            {
+                <span class="badge bg-success">Entrée</span>
+            }
+            else if (Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Sortie)
+            {
+                <span class="badge bg-danger">Sortie</span>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark">Ajustement</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">Quantité</dt>
+        <dd class="col-sm-9">@Model.Quantite</dd>
+
+        <dt class="col-sm-3">Date</dt>
+        <dd class="col-sm-9">
+            @Model.DateMouvement.ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt class="col-sm-3">Motif</dt>
+        <dd class="col-sm-9">@(Model.Motif ?? "Aucun motif")</dd>
+
+    </dl>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Retour à la liste
+    </a>
+
+</div>

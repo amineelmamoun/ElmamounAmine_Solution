@@ -1,0 +1,96 @@
+﻿@model ElmamounAmine_MVC.Entities.MouvementStock
+
+@{
+    ViewData["Title"] = "Nouveau Mouvement";
+}
+
+<div class="container mt-4">
+
+    <h2>Nouveau Mouvement de Stock</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ProduitId" class="form-label">
+                        Produit
+                    </label>
+
+                    <select asp-for="ProduitId"
+                            class="form-select"
+                            asp-items="ViewBag.ProduitId">
+                        <option value="">-- Choisir un produit --</option>
+                    </select>
+
+                    <span asp-validation-for="ProduitId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Type" class="form-label">
+                        Type de mouvement
+                    </label>
+
+                    <select asp-for="Type"
+                            class="form-select"
+                            asp-items="Html.GetEnumSelectList<ElmamounAmine_MVC.Entities.TypeMouvement>()">
+                        <option value="">-- Choisir le type --</option>
+                    </select>
+
+                    <span asp-validation-for="Type"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Quantite" class="form-label">
+                        Quantité
+                    </label>
+
+                    <input asp-for="Quantite"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="Quantite"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Motif" class="form-label">
+                        Motif
+                    </label>
+
+                    <textarea asp-for="Motif"
+                              class="form-control"
+                              rows="3"></textarea>
+
+                    <span asp-validation-for="Motif"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Enregistrer
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Retour
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,43 @@
+﻿@using ElmamounAmine_MVC.Entities
+@model Fournisseur
+
+@{
+    ViewData["Title"] = "Détails Fournisseur";
+}
+
+<div class="container mt-4">
+
+    <h2>Détails du Fournisseur</h2>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">Nom</dt>
+        <dd class="col-sm-9">@Model.Nom</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Téléphone</dt>
+        <dd class="col-sm-9">
+            @(Model.Telephone ?? "-")
+        </dd>
+
+        <dt class="col-sm-3">Adresse</dt>
+        <dd class="col-sm-9">
+            @(Model.Adresse ?? "-")
+        </dd>
+
+    </dl>
+
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-warning">
+        Modifier
+    </a>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Retour
+    </a>
+
+</div>
