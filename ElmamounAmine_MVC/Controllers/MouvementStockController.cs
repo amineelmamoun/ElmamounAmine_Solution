@@ -1,5 +1,4 @@
-﻿
-using ElmamounAmine_MVC.Data;
+﻿using ElmamounAmine_MVC.Data;
 using ElmamounAmine_MVC.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
