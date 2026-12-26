@@ -1,65 +1,92 @@
 ﻿@using ElmamounAmine_MVC.Entities
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Dashboard SmartStock";
+
     var mouvements = ViewBag.DerniersMouvements as List<MouvementStock>
         ?? new List<MouvementStock>();
+
     var produitsAlerte = ViewBag.ListeProduitsEnAlerte as List<Produit>
         ?? new List<Produit>();
+
+    var commandes = ViewBag.DernieresCommandes as List<CommandeAchat>
+        ?? new List<CommandeAchat>();
+
+    decimal valeurStock = ViewBag.ValeurStock == null
+        ? 0m : Convert.ToDecimal(ViewBag.ValeurStock);
+
+    decimal montantAchats = ViewBag.MontantAchats == null
+        ? 0m : Convert.ToDecimal(ViewBag.MontantAchats);
+
+    int totalProduits = ViewBag.TotalProduits ?? 0;
+    int totalFournisseurs = ViewBag.TotalFournisseurs ?? 0;
+    int totalMouvements = ViewBag.TotalMouvements ?? 0;
+    int produitsEnAlerte = ViewBag.ProduitsEnAlerte ?? 0;
+
+    int totalCommandes = ViewBag.TotalCommandes ?? 0;
+    int commandesEnAttente = ViewBag.CommandesEnAttente ?? 0;
+    int commandesValidees = ViewBag.CommandesValidees ?? 0;
+    int commandesLivrees = ViewBag.CommandesLivrees ?? 0;
 }
 
 <div class="container mt-4">
 
+    <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="fw-bold">Dashboard SmartStock</h1>
-            <p class="text-muted">Vue générale de votre gestion de stock</p>
+            <p class="text-muted">
+                Vue générale de votre gestion de stock et des achats.
+            </p>
         </div>
 
-        <a asp-controller="MouvementStock" asp-action="Create"
+        <a asp-controller="MouvementStock"
+           asp-action="Create"
            class="btn btn-primary">
             + Nouveau Mouvement
         </a>
     </div>
 
-    <!-- Statistiques -->
-    <div class="row g-4">
+    <!-- Gestion du stock -->
+    <h5 class="mb-3">Gestion du stock</h5>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 bg-primary text-white">
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow-sm h-100">
                 <div class="card-body">
                     <h6>Total Produits</h6>
-                    <h2>@ViewBag.TotalProduits</h2>
+                    <h2>@totalProduits</h2>
                     <small>Produits enregistrés</small>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 bg-success text-white">
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow-sm h-100">
                 <div class="card-body">
                     <h6>Total Fournisseurs</h6>
-                    <h2>@ViewBag.TotalFournisseurs</h2>
+                    <h2>@totalFournisseurs</h2>
                     <small>Fournisseurs enregistrés</small>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 bg-info text-white">
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow-sm h-100">
                 <div class="card-body">
                     <h6>Mouvements de Stock</h6>
-                    <h2>@ViewBag.TotalMouvements</h2>
+                    <h2>@totalMouvements</h2>
                     <small>Opérations enregistrées</small>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm border-0 bg-danger text-white">
+        <div class="col-md-3">
+            <div class="card text-white bg-danger shadow-sm h-100">
                 <div class="card-body">
                     <h6>Produits en Alerte</h6>
-                    <h2>@ViewBag.ProduitsEnAlerte</h2>
+                    <h2>@produitsEnAlerte</h2>
                     <small>Stock faible ou épuisé</small>
                 </div>
             </div>
@@ -68,24 +95,157 @@
     </div>
 
     <!-- Valeur du stock -->
-    <div class="card shadow-sm border-0 mt-4">
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
             <h5>Valeur totale du stock</h5>
             <h2 class="text-success fw-bold">
-                @(((decimal)ViewBag.ValeurStock).ToString("N2")) DH
+                @valeurStock.ToString("N2") DH
             </h2>
-            <p class="text-muted mb-0">
+            <small class="text-muted">
                 Prix unitaire × quantité disponible.
-            </p>
+            </small>
+        </div>
+    </div>
+
+    <!-- Gestion des commandes -->
+    <h5 class="mb-3">Gestion des commandes d'achat</h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Commandes</h6>
+                    <h2 class="text-primary">@totalCommandes</h2>
+                    <small>Commandes enregistrées</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-warning h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">En Attente</h6>
+                    <h2 class="text-warning">@commandesEnAttente</h2>
+                    <small>Commandes en attente</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-info h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Commandes Validées</h6>
+                    <h2 class="text-info">@commandesValidees</h2>
+                    <small>Commandes approuvées</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Commandes Livrées</h6>
+                    <h2 class="text-success">@commandesLivrees</h2>
+                    <small>Commandes réceptionnées</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Montant des achats -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5>Montant total des achats</h5>
+            <h2 class="text-primary fw-bold">
+                @montantAchats.ToString("N2") DH
+            </h2>
+            <small class="text-muted">
+                Total des commandes non annulées.
+            </small>
+        </div>
+    </div>
+
+    <!-- Dernières commandes -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between mb-3">
+                <h5>Dernières commandes d'achat</h5>
+
+                <a asp-controller="CommandeAchat"
+                   asp-action="Index"
+                   class="btn btn-sm btn-outline-primary">
+                    Voir tout
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Fournisseur</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Montant</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var commande in commandes)
+                        {
+                            <tr>
+                                <td>@commande.NumeroCommande</td>
+                                <td>@commande.Fournisseur?.Nom</td>
+                                <td>@commande.DateCommande.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @switch (commande.Statut)
+                                    {
+                                        case StatutCommande.EnAttente:
+                                            <span class="badge bg-warning text-dark">En attente</span>
+                                            break;
+
+                                        case StatutCommande.Validee:
+                                            <span class="badge bg-primary">Validée</span>
+                                            break;
+
+                                        case StatutCommande.Livree:
+                                            <span class="badge bg-success">Livrée</span>
+                                            break;
+
+                                        case StatutCommande.Annulee:
+                                            <span class="badge bg-danger">Annulée</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@commande.MontantTotal.ToString("N2") DH</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!commandes.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Aucune commande enregistrée.
+                </div>
+            }
+
         </div>
     </div>
 
     <!-- Derniers mouvements -->
-    <div class="card shadow-sm border-0 mt-4">
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
+
             <div class="d-flex justify-content-between mb-3">
                 <h5>Derniers mouvements de stock</h5>
-                <a asp-controller="MouvementStock" asp-action="Index"
+
+                <a asp-controller="MouvementStock"
+                   asp-action="Index"
                    class="btn btn-sm btn-outline-primary">
                     Voir tout
                 </a>
@@ -101,65 +261,65 @@
                             <th>Date</th>
                         </tr>
                     </thead>
+
                     <tbody>
-                        @if (mouvements.Any())
-                        {
-                            @foreach (var mouvement in mouvements)
-                            {
-                                <tr>
-                                    <td>@mouvement.Produit?.Nom</td>
-                                    <td>
-                                        @if (mouvement.Type == TypeMouvement.Entree)
-                                        {
-                                            <span class="badge bg-success">Entrée</span>
-                                        }
-                                        else if (mouvement.Type == TypeMouvement.Sortie)
-                                        {
-                                            <span class="badge bg-danger">Sortie</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-warning text-dark">Ajustement</span>
-                                        }
-                                    </td>
-                                    <td>@mouvement.Quantite</td>
-                                    <td>@mouvement.DateMouvement.ToString("dd/MM/yyyy HH:mm")</td>
-                                </tr>
-                            }
-                        }
-                        else
+                        @foreach (var mouvement in mouvements)
                         {
                             <tr>
-                                <td colspan="4" class="text-center text-muted">
-                                    Aucun mouvement enregistré.
+                                <td>@mouvement.Produit?.Nom</td>
+                                <td>
+                                    @if (mouvement.Type == TypeMouvement.Entree)
+                                    {
+                                        <span class="badge bg-success">Entrée</span>
+                                    }
+                                    else if (mouvement.Type == TypeMouvement.Sortie)
+                                    {
+                                        <span class="badge bg-danger">Sortie</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info">Ajustement</span>
+                                    }
                                 </td>
+                                <td>@mouvement.Quantite</td>
+                                <td>@mouvement.DateMouvement.ToString("dd/MM/yyyy HH:mm")</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+
+            @if (!mouvements.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Aucun mouvement de stock enregistré.
+                </div>
+            }
+
         </div>
     </div>
 
-    <!-- Alertes de stock -->
-    <div class="card shadow-sm border-0 mt-4">
+    <!-- Produits en alerte -->
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
+
             <h5 class="mb-3">Produits nécessitant un réapprovisionnement</h5>
 
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Référence</th>
-                            <th>Produit</th>
-                            <th>Catégorie</th>
-                            <th>Stock actuel</th>
-                            <th>Seuil d'alerte</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (produitsAlerte.Any())
-                        {
+            @if (produitsAlerte.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Référence</th>
+                                <th>Produit</th>
+                                <th>Catégorie</th>
+                                <th>Stock actuel</th>
+                                <th>Seuil d'alerte</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
                             @foreach (var produit in produitsAlerte)
                             {
                                 <tr>
@@ -174,39 +334,18 @@
                                     <td>@produit.SeuilAlerte</td>
                                 </tr>
                             }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center text-success">
-                                    Aucun produit en alerte.
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success mb-0">
+                    Aucun produit en alerte. Le stock est suffisant.
+                </div>
+            }
+
         </div>
-    </div>
-
-    <!-- Accès rapide -->
-    <div class="mt-4 mb-4">
-        <h5>Accès rapide</h5>
-
-        <a asp-controller="Produits" asp-action="Index"
-           class="btn btn-outline-primary me-2 mb-2">
-            Gestion des Produits
-        </a>
-
-        <a asp-controller="Fournisseurs" asp-action="Index"
-           class="btn btn-outline-success me-2 mb-2">
-            Gestion des Fournisseurs
-        </a>
-
-        <a asp-controller="MouvementStock" asp-action="Index"
-           class="btn btn-outline-info mb-2">
-            Historique du Stock
-        </a>
     </div>
 
 </div>

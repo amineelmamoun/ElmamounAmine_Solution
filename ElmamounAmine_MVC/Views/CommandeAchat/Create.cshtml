@@ -1,0 +1,164 @@
+﻿@model ElmamounAmine_MVC.Models.CommandeAchatCreateViewModel
+
+@{
+    ViewData["Title"] = "Nouvelle commande";
+}
+
+<div class="container mt-4">
+    <h2>Nouvelle commande d'achat</h2>
+    <p class="text-muted">Créer une commande avec plusieurs produits.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="FournisseurId" class="form-label">
+                        Fournisseur
+                    </label>
+
+                    <select asp-for="FournisseurId"
+                            asp-items="ViewBag.FournisseurId"
+                            class="form-select">
+                        <option value="">-- Choisir un fournisseur --</option>
+                    </select>
+
+                    <span asp-validation-for="FournisseurId"
+                          class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Produits de la commande</h5>
+                    <button type="button" id="addLine"
+                            class="btn btn-success btn-sm">
+                        + Ajouter un produit
+                    </button>
+                </div>
+
+                <div id="linesContainer">
+                    @for (int i = 0; i < Model.Lignes.Count; i++)
+                    {
+                        <div class="row g-2 mb-3 product-line">
+                            <div class="col-md-5">
+                                <label class="form-label">Produit</label>
+                                <select name="Lignes[@i].ProduitId"
+                                        class="form-select" required>
+                                    <option value="">-- Choisir --</option>
+                                    @foreach (var produit in (IEnumerable<SelectListItem>)ViewBag.Produits)
+                                    {
+                                        <option value="@produit.Value"
+                                                selected="@(Model.Lignes[i].ProduitId.ToString() == produit.Value)">
+                                            @produit.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Quantité</label>
+                                <input name="Lignes[@i].Quantite"
+                                       type="number" min="1"
+                                       value="@Model.Lignes[i].Quantite"
+                                       class="form-control" required />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Prix unitaire (DH)</label>
+                                <input name="Lignes[@i].PrixUnitaireAchat"
+                                       type="number" min="0.01" step="0.01"
+                                       value="@Model.Lignes[i].PrixUnitaireAchat"
+                                       class="form-control" required />
+                            </div>
+
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="button"
+                                        class="btn btn-danger removeLine">
+                                    X
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <hr />
+
+                <button type="submit" class="btn btn-primary">
+                    Enregistrer la commande
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Retour
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        let lineIndex = @Model.Lignes.Count;
+
+        document.getElementById("addLine").addEventListener("click", function () {
+            const container = document.getElementById("linesContainer");
+
+            const row = document.createElement("div");
+            row.className = "row g-2 mb-3 product-line";
+
+            row.innerHTML = `
+                        <div class="col-md-5">
+                            <label class="form-label">Produit</label>
+                            <select name="Lignes[${lineIndex}].ProduitId"
+                                    class="form-select" required>
+                                <option value="">-- Choisir --</option>
+                                @foreach (var produit in (IEnumerable<SelectListItem>)ViewBag.Produits)
+                                {
+                                        <option value="@produit.Value">@produit.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Quantité</label>
+                            <input name="Lignes[${lineIndex}].Quantite"
+                                   type="number" min="1" value="1"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Prix unitaire (DH)</label>
+                            <input name="Lignes[${lineIndex}].PrixUnitaireAchat"
+                                   type="number" min="0.01" step="0.01"
+                                   class="form-control" required />
+                        </div>
+
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button"
+                                    class="btn btn-danger removeLine">X</button>
+                        </div>
+                    `;
+
+            container.appendChild(row);
+            lineIndex++;
+        });
+
+        document.getElementById("linesContainer").addEventListener("click", function (e) {
+            if (e.target.classList.contains("removeLine")) {
+                const rows = document.querySelectorAll(".product-line");
+
+                if (rows.length > 1) {
+                    e.target.closest(".product-line").remove();
+                } else {
+                    alert("La commande doit contenir au moins un produit.");
+                }
+            }
+        });
+    </script>
+}

@@ -1,11 +1,13 @@
 ﻿using ElmamounAmine_MVC.Data;
 using ElmamounAmine_MVC.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElmamounAmine_MVC.Controllers
 {
+    [Authorize]
     public class MouvementStockController : Controller
     {
         private readonly ApplicationDbContext _context;

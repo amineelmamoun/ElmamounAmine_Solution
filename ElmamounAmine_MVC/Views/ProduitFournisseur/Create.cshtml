@@ -1,0 +1,90 @@
+﻿@model ElmamounAmine_MVC.Entities.ProduitFournisseur
+
+@{
+    ViewData["Title"] = "Nouvelle association";
+}
+
+<div class="container mt-4">
+    <h2>Nouvelle association</h2>
+    <p class="text-muted">
+        Associer un produit à un fournisseur.
+    </p>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ProduitId" class="form-label">
+                        Produit
+                    </label>
+                    <select asp-for="ProduitId"
+                            asp-items="ViewBag.ProduitId"
+                            class="form-select">
+                        <option value="">-- Choisir un produit --</option>
+                    </select>
+                    <span asp-validation-for="ProduitId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FournisseurId" class="form-label">
+                        Fournisseur
+                    </label>
+                    <select asp-for="FournisseurId"
+                            asp-items="ViewBag.FournisseurId"
+                            class="form-select">
+                        <option value="">-- Choisir un fournisseur --</option>
+                    </select>
+                    <span asp-validation-for="FournisseurId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PrixAchatFournisseur"
+                           class="form-label">
+                        Prix d'achat (DH)
+                    </label>
+                    <input asp-for="PrixAchatFournisseur"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="PrixAchatFournisseur"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DelaiLivraisonJours"
+                           class="form-label">
+                        Délai de livraison (jours)
+                    </label>
+                    <input asp-for="DelaiLivraisonJours"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                    <span asp-validation-for="DelaiLivraisonJours"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Enregistrer
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Retour
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
