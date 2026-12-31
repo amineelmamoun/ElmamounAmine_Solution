@@ -2,69 +2,190 @@
 
 @{
     ViewData["Title"] = "Détails du Mouvement";
+
+    string typeMouvement =
+        Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Entree
+            ? "Entrée"
+            : Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Sortie
+                ? "Sortie"
+                : "Ajustement";
+
+    string badgeClass =
+        Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Entree
+            ? "bg-success"
+            : Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Sortie
+                ? "bg-danger"
+                : "bg-warning text-dark";
 }
 
-<div class="container mt-4">
+<div class="container-fluid py-3">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
         <div>
-            <h2>Détails du Mouvement</h2>
-            <p class="text-muted">
-                Informations complètes sur le mouvement de stock.
+            <h1 class="mb-1">Détails du Mouvement</h1>
+            <p class="text-muted mb-0">
+                Informations complètes sur cette opération de stock.
             </p>
         </div>
 
-        <a asp-action="Index" class="btn btn-secondary">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
             Retour à la liste
         </a>
+
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <!-- DETAILS CARD -->
+    <div class="row">
 
-            <dl class="row mb-0">
+        <div class="col-lg-8">
 
-                <dt class="col-sm-3">Produit</dt>
-                <dd class="col-sm-9">
-                    @Model.Produit?.Nom
-                </dd>
+            <div class="card border-0 shadow-sm">
 
-                <dt class="col-sm-3">Type de mouvement</dt>
-                <dd class="col-sm-9">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        Informations du mouvement
+                    </h5>
+                </div>
 
-                    @if (Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Entree)
-                    {
-                        <span class="badge bg-success">Entrée</span>
-                    }
-                    else if (Model.Type == ElmamounAmine_MVC.Entities.TypeMouvement.Sortie)
-                    {
-                        <span class="badge bg-danger">Sortie</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-warning text-dark">Ajustement</span>
-                    }
+                <div class="card-body p-4">
 
-                </dd>
+                    <!-- PRODUCT -->
+                    <div class="mb-4">
+                        <label class="text-muted small fw-semibold">
+                            PRODUIT
+                        </label>
 
-                <dt class="col-sm-3">Quantité</dt>
-                <dd class="col-sm-9">
-                    @Model.Quantite
-                </dd>
+                        <div class="fs-5 fw-bold text-dark mt-1">
+                            <i class="bi bi-box-seam text-primary me-2"></i>
+                            @(Model.Produit?.Nom ?? "Produit inconnu")
+                        </div>
+                    </div>
 
-                <dt class="col-sm-3">Date</dt>
-                <dd class="col-sm-9">
-                    @Model.DateMouvement.ToString("dd/MM/yyyy HH:mm")
-                </dd>
+                    <hr />
 
-                <dt class="col-sm-3">Motif</dt>
-                <dd class="col-sm-9">
-                    @(Model.Motif ?? "Aucun motif")
-                </dd>
+                    <div class="row g-4">
 
-            </dl>
+                        <!-- TYPE -->
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold">
+                                TYPE DE MOUVEMENT
+                            </label>
+
+                            <div class="mt-2">
+                                <span class="badge @badgeClass fs-6 px-3 py-2">
+                                    @typeMouvement
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- QUANTITY -->
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold">
+                                QUANTITÉ
+                            </label>
+
+                            <div class="fs-4 fw-bold text-primary mt-1">
+                                @Model.Quantite
+                            </div>
+                        </div>
+
+                        <!-- DATE -->
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold">
+                                DATE DU MOUVEMENT
+                            </label>
+
+                            <div class="fw-semibold mt-2">
+                                <i class="bi bi-calendar-event text-primary me-2"></i>
+                                @Model.DateMouvement.ToString("dd/MM/yyyy")
+                            </div>
+
+                            <div class="text-muted small ms-4">
+                                @Model.DateMouvement.ToString("HH:mm")
+                            </div>
+                        </div>
+
+                        <!-- ID -->
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold">
+                                IDENTIFIANT
+                            </label>
+
+                            <div class="fw-semibold mt-2">
+                                #@Model.Id
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <!-- MOTIF -->
+                    <div>
+                        <label class="text-muted small fw-semibold">
+                            MOTIF DU MOUVEMENT
+                        </label>
+
+                        <div class="bg-light rounded p-3 mt-2">
+                            <i class="bi bi-chat-left-text text-primary me-2"></i>
+                            @(string.IsNullOrWhiteSpace(Model.Motif)
+                                ? "Aucun motif renseigné."
+                                : Model.Motif)
+                        </div>
+                    </div>
+
+                </div>
+            </div>
 
         </div>
+
+        <!-- SUMMARY -->
+        <div class="col-lg-4 mt-3 mt-lg-0">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Résumé
+                    </h5>
+
+                    <div class="text-muted small mb-2">
+                        Opération enregistrée
+                    </div>
+
+                    <div class="fs-4 fw-bold text-primary mb-3">
+                        @typeMouvement
+                    </div>
+
+                    <div class="border-top pt-3">
+                        <div class="text-muted small">
+                            Quantité concernée
+                        </div>
+
+                        <div class="fs-3 fw-bold">
+                            @Model.Quantite
+                        </div>
+                    </div>
+
+                    <div class="border-top mt-3 pt-3">
+                        <div class="text-muted small">
+                            Date d'enregistrement
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.DateMouvement.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
     </div>
 
 </div>
