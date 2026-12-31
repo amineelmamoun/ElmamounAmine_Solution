@@ -28,7 +28,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// 4. Création des rôles et attribution du rôle Admin
+// 4. Création des rôles et attribution des utilisateurs
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -36,7 +36,7 @@ using (var scope = app.Services.CreateScope())
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
 
-    // Création des rôles
+    // Création des rôles Admin et User
     string[] roles = { "Admin", "User" };
 
     foreach (var role in roles)
@@ -53,7 +53,7 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    // Attribution du rôle Admin au compte
+    // Attribution du rôle Admin
     var adminEmail = "amine@gmail.com";
 
     var adminUser = await userManager.FindByEmailAsync(adminEmail);
@@ -71,16 +71,42 @@ using (var scope = app.Services.CreateScope())
             }
         }
 
-        // Vérification des rôles du compte
-        var userRoles = await userManager.GetRolesAsync(adminUser);
-        Console.WriteLine("ROLES = " + string.Join(", ", userRoles));
+        var adminRoles = await userManager.GetRolesAsync(adminUser);
 
-        Console.WriteLine("Compte : " + adminEmail);
-        Console.WriteLine("Rôles : " + string.Join(", ", userRoles));
+        Console.WriteLine("ADMIN COMPTE : " + adminEmail);
+        Console.WriteLine("ADMIN ROLES : " + string.Join(", ", adminRoles));
     }
     else
     {
         Console.WriteLine("Utilisateur Admin introuvable : " + adminEmail);
+    }
+
+    // Attribution du rôle User
+    var userEmail = "SAID@GMAIL.COM";
+
+    var normalUser = await userManager.FindByEmailAsync(userEmail);
+
+    if (normalUser != null)
+    {
+        if (!await userManager.IsInRoleAsync(normalUser, "User"))
+        {
+            var result = await userManager.AddToRoleAsync(normalUser, "User");
+
+            if (!result.Succeeded)
+            {
+                Console.WriteLine("Erreur attribution User: " +
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
+        var normalUserRoles = await userManager.GetRolesAsync(normalUser);
+
+        Console.WriteLine("USER COMPTE : " + userEmail);
+        Console.WriteLine("USER ROLES : " + string.Join(", ", normalUserRoles));
+    }
+    else
+    {
+        Console.WriteLine("Utilisateur User introuvable : " + userEmail);
     }
 }
 

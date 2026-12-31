@@ -19,10 +19,11 @@ namespace ElmamounAmine_MVC.Controllers
             _context = context;
         }
 
-        // Liste des commandes
+        // GET: CommandeAchat
         public async Task<IActionResult> Index()
         {
             var commandes = await _context.CommandesAchat
+                .AsNoTracking()
                 .Include(c => c.Fournisseur)
                 .OrderByDescending(c => c.DateCommande)
                 .ToListAsync();
@@ -30,13 +31,14 @@ namespace ElmamounAmine_MVC.Controllers
             return View(commandes);
         }
 
-        // Détails d'une commande
+        // GET: CommandeAchat/Details/1
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
                 return NotFound();
 
             var commande = await _context.CommandesAchat
+                .AsNoTracking()
                 .Include(c => c.Fournisseur)
                 .Include(c => c.LignesCommande)
                     .ThenInclude(l => l.Produit)
@@ -48,7 +50,8 @@ namespace ElmamounAmine_MVC.Controllers
             return View(commande);
         }
 
-        // Formulaire de création
+        // GET: CommandeAchat/Create
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             await ChargerFournisseurs();
@@ -57,9 +60,10 @@ namespace ElmamounAmine_MVC.Controllers
             return View(new CommandeAchatCreateViewModel());
         }
 
-        // Enregistrer une commande
+        // POST: CommandeAchat/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(
             CommandeAchatCreateViewModel model)
         {
@@ -84,6 +88,22 @@ namespace ElmamounAmine_MVC.Controllers
             {
                 foreach (var ligne in model.Lignes)
                 {
+                    if (ligne.Quantite <= 0)
+                    {
+                        ModelState.AddModelError(
+                            "",
+                            "La quantité doit être supérieure à zéro.");
+                        continue;
+                    }
+
+                    if (ligne.PrixUnitaireAchat <= 0)
+                    {
+                        ModelState.AddModelError(
+                            "",
+                            "Le prix d'achat doit être supérieur à zéro.");
+                        continue;
+                    }
+
                     var produit = await _context.Produits
                         .FirstOrDefaultAsync(p => p.Id == ligne.ProduitId);
 
@@ -118,21 +138,23 @@ namespace ElmamounAmine_MVC.Controllers
                 return View(model);
             }
 
-            var numero = "ACH-" +
-                DateTime.Now.ToString("yyyyMMddHHmmss");
+            // Les lignes ont été validées avant cette étape.
+            var lignes = model.Lignes!;
 
             var commande = new CommandeAchat
             {
-                NumeroCommande = numero,
+                NumeroCommande = "ACH-" +
+                    Guid.NewGuid().ToString("N")[..12].ToUpper(),
+
                 DateCommande = DateTime.Now,
                 Statut = StatutCommande.EnAttente,
                 FournisseurId = model.FournisseurId,
 
-                MontantTotal = model.Lignes.Sum(
+                MontantTotal = lignes.Sum(
                     l => l.Quantite * l.PrixUnitaireAchat)
             };
 
-            foreach (var ligne in model.Lignes)
+            foreach (var ligne in lignes)
             {
                 commande.LignesCommande.Add(new LigneCommande
                 {
@@ -152,9 +174,10 @@ namespace ElmamounAmine_MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Valider une commande
+        // POST: CommandeAchat/Valider
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Valider(int id)
         {
             var commande = await _context.CommandesAchat
@@ -181,9 +204,10 @@ namespace ElmamounAmine_MVC.Controllers
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        // Réceptionner une commande
+        // POST: CommandeAchat/Recevoir
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Recevoir(int id)
         {
             await using var transaction =
@@ -219,10 +243,15 @@ namespace ElmamounAmine_MVC.Controllers
                         throw new Exception("Produit introuvable.");
                     }
 
-                    // Augmenter le stock
+                    if (ligne.Quantite <= 0)
+                    {
+                        throw new Exception("Quantité invalide.");
+                    }
+
+                    // Mise à jour du stock
                     ligne.Produit.QuantiteStock += ligne.Quantite;
 
-                    // Créer un mouvement d'entrée
+                    // Enregistrement du mouvement d'entrée
                     var mouvement = new MouvementStock
                     {
                         ProduitId = ligne.ProduitId,
@@ -236,7 +265,7 @@ namespace ElmamounAmine_MVC.Controllers
                     _context.MouvementsStock.Add(mouvement);
                 }
 
-                // Changer le statut de la commande
+                // Changement du statut
                 commande.Statut = StatutCommande.Livree;
 
                 await _context.SaveChangesAsync();
@@ -259,7 +288,7 @@ namespace ElmamounAmine_MVC.Controllers
             }
         }
 
-        // Charger la liste des fournisseurs
+        // Charger les fournisseurs
         private async Task ChargerFournisseurs(int? selectedId = null)
         {
             var fournisseurs = await _context.Fournisseurs
@@ -273,7 +302,7 @@ namespace ElmamounAmine_MVC.Controllers
                 selectedId);
         }
 
-        // Charger la liste des produits
+        // Charger les produits
         private async Task ChargerProduits()
         {
             var produits = await _context.Produits

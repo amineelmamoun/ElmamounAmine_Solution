@@ -11,9 +11,12 @@
 
         <h1>Fournisseurs</h1>
 
-        <a asp-action="Create" class="btn btn-primary">
-            + Nouveau Fournisseur
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                + Nouveau Fournisseur
+            </a>
+        }
 
     </div>
 
@@ -51,11 +54,14 @@
 
                         <td>
 
-                            <a asp-action="Edit"
-                               asp-route-id="@fournisseur.Id"
-                               class="btn btn-warning btn-sm">
-                                Modifier
-                            </a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@fournisseur.Id"
+                                   class="btn btn-warning btn-sm">
+                                    Modifier
+                                </a>
+                            }
 
                             <a asp-action="Details"
                                asp-route-id="@fournisseur.Id"
@@ -63,11 +69,14 @@
                                 Détails
                             </a>
 
-                            <a asp-action="Delete"
-                               asp-route-id="@fournisseur.Id"
-                               class="btn btn-danger btn-sm">
-                                Supprimer
-                            </a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Delete"
+                                   asp-route-id="@fournisseur.Id"
+                                   class="btn btn-danger btn-sm">
+                                    Supprimer
+                                </a>
+                            }
 
                         </td>
 

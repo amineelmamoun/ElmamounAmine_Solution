@@ -1,9 +1,9 @@
-﻿using ElmamounAmine_MVC.Data;
+﻿
+using ElmamounAmine_MVC.Data;
 using ElmamounAmine_MVC.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
 
 namespace ElmamounAmine_MVC.Controllers
 {
@@ -32,24 +32,21 @@ namespace ElmamounAmine_MVC.Controllers
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var categorie = await _context.Categories
                 .Include(c => c.Produits)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             if (categorie == null)
-            {
                 return NotFound();
-            }
 
             return View(categorie);
         }
 
         // GET: Categories/Create
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             return View();
@@ -58,42 +55,46 @@ namespace ElmamounAmine_MVC.Controllers
         // POST: Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Nom,Description")] Categorie categorie)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create(
+            [Bind("Id,Nom,Description")] Categorie categorie)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(categorie);
                 await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(categorie);
         }
 
         // GET: Categories/Edit/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var categorie = await _context.Categories.FindAsync(id);
+
             if (categorie == null)
-            {
                 return NotFound();
-            }
+
             return View(categorie);
         }
 
         // POST: Categories/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nom,Description")] Categorie categorie)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,Nom,Description")] Categorie categorie)
         {
             if (id != categorie.Id)
-            {
                 return NotFound();
-            }
 
             if (ModelState.IsValid)
             {
@@ -105,36 +106,31 @@ namespace ElmamounAmine_MVC.Controllers
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!CategorieExists(categorie.Id))
-                    {
                         return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+
+                    throw;
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(categorie);
         }
 
         // GET: Categories/Delete/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var categorie = await _context.Categories
                 .Include(c => c.Produits)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             if (categorie == null)
-            {
                 return NotFound();
-            }
 
             return View(categorie);
         }
@@ -142,6 +138,7 @@ namespace ElmamounAmine_MVC.Controllers
         // POST: Categories/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var categorie = await _context.Categories
@@ -150,10 +147,12 @@ namespace ElmamounAmine_MVC.Controllers
 
             if (categorie != null)
             {
-                // حيت دايرين DeleteBehavior.Restrict فـ ApplicationDbContext، إلا كانو منتجات تابعين ليها نمنعو المسح ونطلعو رسالة واضحة
                 if (categorie.Produits.Any())
                 {
-                    ModelState.AddModelError(string.Empty, "Impossible de supprimer cette catégorie car elle contient des produits.");
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Impossible de supprimer cette catégorie car elle contient des produits.");
+
                     return View(categorie);
                 }
 

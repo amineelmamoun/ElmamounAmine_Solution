@@ -18,31 +18,53 @@ namespace ElmamounAmine_MVC.Controllers
             _context = context;
         }
 
-        // Liste des associations
+        // GET: ProduitFournisseur
         public async Task<IActionResult> Index()
         {
             var associations = await _context.ProduitFournisseurs
                 .Include(pf => pf.Produit)
                 .Include(pf => pf.Fournisseur)
+                .AsNoTracking()
+                .OrderBy(pf => pf.Produit!.Nom)
                 .ToListAsync();
 
             return View(associations);
         }
 
-        // Formulaire d'ajout
+        // GET: ProduitFournisseur/Create
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             await ChargerListes();
             return View();
         }
 
-        // Enregistrer une association
+        // POST: ProduitFournisseur/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(
             [Bind("ProduitId,FournisseurId,PrixAchatFournisseur,DelaiLivraisonJours")]
             ProduitFournisseur association)
         {
+            bool produitExiste = await _context.Produits
+                .AnyAsync(p => p.Id == association.ProduitId);
+
+            bool fournisseurExiste = await _context.Fournisseurs
+                .AnyAsync(f => f.Id == association.FournisseurId);
+
+            if (!produitExiste)
+            {
+                ModelState.AddModelError(
+                    "ProduitId", "Produit invalide.");
+            }
+
+            if (!fournisseurExiste)
+            {
+                ModelState.AddModelError(
+                    "FournisseurId", "Fournisseur invalide.");
+            }
+
             bool existe = await _context.ProduitFournisseurs
                 .AnyAsync(pf =>
                     pf.ProduitId == association.ProduitId &&
@@ -73,9 +95,10 @@ namespace ElmamounAmine_MVC.Controllers
             return View(association);
         }
 
-        // Supprimer une association
+        // POST: ProduitFournisseur/Delete
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(
             int produitId, int fournisseurId)
         {

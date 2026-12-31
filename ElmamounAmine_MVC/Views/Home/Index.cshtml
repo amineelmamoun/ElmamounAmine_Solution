@@ -40,11 +40,14 @@
             </p>
         </div>
 
-        <a asp-controller="MouvementStock"
-           asp-action="Create"
-           class="btn btn-primary">
-            + Nouveau Mouvement
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="MouvementStock"
+               asp-action="Create"
+               class="btn btn-primary">
+                + Nouveau Mouvement
+            </a>
+        }
     </div>
 
     <!-- Gestion du stock -->
@@ -200,6 +203,7 @@
                                 <td>@commande.NumeroCommande</td>
                                 <td>@commande.Fournisseur?.Nom</td>
                                 <td>@commande.DateCommande.ToString("dd/MM/yyyy")</td>
+
                                 <td>
                                     @switch (commande.Statut)
                                     {
@@ -220,7 +224,10 @@
                                             break;
                                     }
                                 </td>
-                                <td>@commande.MontantTotal.ToString("N2") DH</td>
+
+                                <td>
+                                    @commande.MontantTotal.ToString("N2") DH
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -267,6 +274,7 @@
                         {
                             <tr>
                                 <td>@mouvement.Produit?.Nom</td>
+
                                 <td>
                                     @if (mouvement.Type == TypeMouvement.Entree)
                                     {
@@ -281,8 +289,12 @@
                                         <span class="badge bg-info">Ajustement</span>
                                     }
                                 </td>
+
                                 <td>@mouvement.Quantite</td>
-                                <td>@mouvement.DateMouvement.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td>
+                                    @mouvement.DateMouvement.ToString("dd/MM/yyyy HH:mm")
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -303,7 +315,9 @@
     <div class="card shadow-sm mb-4">
         <div class="card-body">
 
-            <h5 class="mb-3">Produits nécessitant un réapprovisionnement</h5>
+            <h5 class="mb-3">
+                Produits nécessitant un réapprovisionnement
+            </h5>
 
             @if (produitsAlerte.Any())
             {
@@ -326,11 +340,13 @@
                                     <td>@produit.Reference</td>
                                     <td>@produit.Nom</td>
                                     <td>@produit.Categorie?.Nom</td>
+
                                     <td>
                                         <span class="badge bg-danger">
                                             @produit.QuantiteStock
                                         </span>
                                     </td>
+
                                     <td>@produit.SeuilAlerte</td>
                                 </tr>
                             }

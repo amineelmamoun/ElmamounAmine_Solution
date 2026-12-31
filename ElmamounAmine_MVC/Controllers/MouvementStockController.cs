@@ -1,4 +1,5 @@
-﻿using ElmamounAmine_MVC.Data;
+﻿
+using ElmamounAmine_MVC.Data;
 using ElmamounAmine_MVC.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,10 +19,12 @@ namespace ElmamounAmine_MVC.Controllers
         }
 
         // GET: MouvementStock
+        // Admin et User peuvent consulter
         public async Task<IActionResult> Index()
         {
             var mouvements = await _context.MouvementsStock
                 .Include(m => m.Produit)
+                .AsNoTracking()
                 .OrderByDescending(m => m.DateMouvement)
                 .ToListAsync();
 
@@ -36,6 +39,7 @@ namespace ElmamounAmine_MVC.Controllers
 
             var mouvement = await _context.MouvementsStock
                 .Include(m => m.Produit)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (mouvement == null)
@@ -45,6 +49,8 @@ namespace ElmamounAmine_MVC.Controllers
         }
 
         // GET: MouvementStock/Create
+        // Admin uniquement
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             await ChargerProduits();
@@ -54,20 +60,24 @@ namespace ElmamounAmine_MVC.Controllers
         // POST: MouvementStock/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(
-            [Bind("Type,Quantite,Motif,ProduitId")] MouvementStock mouvement)
+            [Bind("Type,Quantite,Motif,ProduitId")]
+            MouvementStock mouvement)
         {
             var produit = await _context.Produits
                 .FirstOrDefaultAsync(p => p.Id == mouvement.ProduitId);
 
             if (produit == null)
             {
-                ModelState.AddModelError("ProduitId", "Produit introuvable.");
+                ModelState.AddModelError(
+                    "ProduitId", "Produit introuvable.");
             }
 
             if (!Enum.IsDefined(typeof(TypeMouvement), mouvement.Type))
             {
-                ModelState.AddModelError("Type", "Type de mouvement invalide.");
+                ModelState.AddModelError(
+                    "Type", "Type de mouvement invalide.");
             }
 
             if (ModelState.IsValid && produit != null)
@@ -100,7 +110,8 @@ namespace ElmamounAmine_MVC.Controllers
 
                     await _context.SaveChangesAsync();
 
-                    TempData["Success"] = "Mouvement enregistré avec succès.";
+                    TempData["Success"] =
+                        "Mouvement enregistré avec succès.";
 
                     return RedirectToAction(nameof(Index));
                 }
@@ -111,6 +122,7 @@ namespace ElmamounAmine_MVC.Controllers
         }
 
         // GET: MouvementStock/Delete/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -118,6 +130,7 @@ namespace ElmamounAmine_MVC.Controllers
 
             var mouvement = await _context.MouvementsStock
                 .Include(m => m.Produit)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (mouvement == null)
@@ -129,6 +142,7 @@ namespace ElmamounAmine_MVC.Controllers
         // POST: MouvementStock/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var mouvement = await _context.MouvementsStock
@@ -138,11 +152,12 @@ namespace ElmamounAmine_MVC.Controllers
                 return NotFound();
 
             TempData["Error"] =
-                "Suppression désactivée : une opération de stock doit être annulée par un mouvement inverse.";
+                "Suppression désactivée : utilisez un mouvement inverse pour corriger le stock.";
 
             return RedirectToAction(nameof(Index));
         }
 
+        // Charger la liste des produits
         private async Task ChargerProduits(int? produitId = null)
         {
             var produits = await _context.Produits

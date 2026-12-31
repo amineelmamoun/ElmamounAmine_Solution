@@ -5,15 +5,19 @@
 }
 
 <div class="container mt-4">
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2>Commandes d'achat</h2>
             <p class="text-muted">Gestion des commandes fournisseurs</p>
         </div>
 
-        <a asp-action="Create" class="btn btn-primary">
-            + Nouvelle commande
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                + Nouvelle commande
+            </a>
+        }
     </div>
 
     @if (TempData["Success"] != null)
@@ -25,7 +29,9 @@
 
     <div class="card shadow-sm">
         <div class="card-body">
+
             <table class="table table-striped table-hover">
+
                 <thead class="table-dark">
                     <tr>
                         <th>Numéro</th>
@@ -42,8 +48,13 @@
                     {
                         <tr>
                             <td>@commande.NumeroCommande</td>
+
                             <td>@commande.Fournisseur?.Nom</td>
-                            <td>@commande.DateCommande.ToString("dd/MM/yyyy")</td>
+
+                            <td>
+                                @commande.DateCommande.ToString("dd/MM/yyyy")
+                            </td>
+
                             <td>
                                 @switch (commande.Statut)
                                 {
@@ -64,7 +75,11 @@
                                         break;
                                 }
                             </td>
-                            <td>@commande.MontantTotal.ToString("N2") DH</td>
+
+                            <td>
+                                @commande.MontantTotal.ToString("N2") DH
+                            </td>
+
                             <td>
                                 <a asp-action="Details"
                                    asp-route-id="@commande.Id"
@@ -75,6 +90,7 @@
                         </tr>
                     }
                 </tbody>
+
             </table>
 
             @if (!Model.Any())
@@ -83,6 +99,8 @@
                     Aucune commande enregistrée.
                 </div>
             }
+
         </div>
     </div>
+
 </div>
